@@ -1,0 +1,399 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>03:00 AM</title>
+    <style>
+        :root {
+            --animation-speed-normal: 25s;
+            --animation-speed-slow: 50s;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #000;
+            color: rgba(255, 255, 255, 0.85);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-weight: 300;
+        }
+
+        .scene-element {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transition: opacity 3s ease-in-out;
+        }
+
+        #sky {
+            background: linear-gradient(to bottom, #020a1a 0%, #00040d 100%);
+            transition: background 3s ease-in-out;
+        }
+
+        #sky.brighten {
+            background: linear-gradient(to bottom, #07152f 0%, #020c1f 100%);
+        }
+        
+        #sky.darken {
+             background: linear-gradient(to bottom, #010610 0%, #000205 100%);
+        }
+
+        #vignette {
+            box-shadow: inset 0 0 20vw 5vw rgba(0, 0, 0, 0.7);
+            pointer-events: none;
+        }
+
+        #stars {
+            height: 60%;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background-color: #fff;
+            border-radius: 50%;
+            opacity: 0;
+            animation: twinkle 8s infinite ease-in-out;
+            animation-fill-mode: forwards;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { transform: scale(0.8); opacity: 0.3; }
+            50% { transform: scale(1); opacity: 0.9; }
+        }
+
+        #ocean {
+            top: 50%;
+            height: 50%;
+            opacity: 0;
+            background: linear-gradient(270deg, #010613, #0a1b38, #010613);
+            background-size: 300% 300%;
+            animation: waveShimmer var(--animation-speed-normal) ease-in-out infinite;
+        }
+
+        #ocean.slow-motion {
+            animation-duration: var(--animation-speed-slow);
+        }
+
+        #ocean.still {
+            animation-play-state: paused;
+        }
+
+        #ocean::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to bottom, rgba(30, 58, 100, 0.2), transparent);
+            filter: blur(2px);
+            opacity: 0.8;
+        }
+
+        @keyframes waveShimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #text-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 10;
+            padding: 2rem;
+            pointer-events: none;
+        }
+
+        .line {
+            opacity: 0;
+            transition: opacity 4s ease-in-out, text-shadow 3s ease-in-out;
+            margin: 0.5rem 0;
+        }
+        
+        .line.visible {
+            opacity: 1;
+        }
+        
+        .line.fade-slight {
+            opacity: 0.6;
+        }
+
+        .line-location {
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .line-time {
+            font-size: 1rem;
+            letter-spacing: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .line-question {
+            font-size: 2rem;
+            margin-top: 5rem;
+        }
+
+        .line-act2 {
+            font-size: 2.2rem;
+        }
+
+        .line-act2.warmer {
+            text-shadow: 0 0 15px rgba(255, 230, 200, 0.3);
+        }
+
+        .line-act3 {
+            font-size: 2.2rem;
+        }
+
+        .line-final {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .line-sub-final {
+            font-size: 1.2rem;
+            font-style: italic;
+        }
+
+        #i-do-button {
+            margin-top: 2rem;
+            padding: 0.75rem 2.5rem;
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.7);
+            background-color: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 4s ease-in-out, background-color 0.5s ease, color 0.5s ease;
+            letter-spacing: 2px;
+        }
+
+        #i-do-button.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #i-do-button:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 1);
+        }
+
+        #heart-container {
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 5rem;
+            color: #fff;
+            text-shadow: 0 0 25px #fff, 0 0 40px rgba(255,255,255,0.5);
+            opacity: 0;
+            transition: opacity 6s ease-in;
+            pointer-events: none;
+        }
+
+        #heart-container.visible {
+            opacity: 1;
+        }
+    </style>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+
+    <div id="sky" class="scene-element"></div>
+    <div id="stars" class="scene-element"></div>
+    <div id="ocean" class="scene-element"></div>
+    <div id="vignette" class="scene-element"></div>
+    <div id="text-container" class="scene-element"></div>
+    <div id="heart-container" class="scene-element">♥</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sky = document.getElementById('sky');
+            const starsContainer = document.getElementById('stars');
+            const ocean = document.getElementById('ocean');
+            const textContainer = document.getElementById('text-container');
+            const heartContainer = document.getElementById('heart-container');
+            const starCount = 100;
+
+            function createStars() {
+                for (let i = 0; i < starCount; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    const size = Math.random() * 2 + 0.5;
+                    star.style.width = `${size}px`;
+                    star.style.height = `${size}px`;
+                    star.style.top = `${Math.random() * 100}%`;
+                    star.style.left = `${Math.random() * 100}%`;
+                    star.style.animationDelay = `${Math.random() * 8}s`;
+                    star.style.animationDuration = `${Math.random() * 4 + 6}s`;
+                    starsContainer.appendChild(star);
+                }
+            }
+
+            const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+            function createLine(text, className) {
+                const p = document.createElement('p');
+                p.textContent = text;
+                p.className = `line ${className}`;
+                textContainer.appendChild(p);
+                return p;
+            }
+
+            async function typeAct(lines, lineClassName) {
+                const elements = [];
+                for (const line of lines) {
+                    const el = createLine(line.text, `${lineClassName} ${line.extraClass || ''}`);
+                    await sleep(100); // Stagger element creation slightly
+                    el.classList.add('visible');
+                    elements.push(el);
+                    await sleep(line.pauseAfter);
+                }
+                return elements;
+            }
+
+            async function clearText() {
+                const lines = textContainer.querySelectorAll('.line');
+                lines.forEach(line => line.classList.remove('visible'));
+                await sleep(4000); // Wait for fade out
+                textContainer.innerHTML = '';
+            }
+
+            async function main() {
+                createStars();
+                
+                // --- ACT 1: THE NIGHT ---
+                await sleep(2000);
+                ocean.style.opacity = '1';
+
+                const timeLine = createLine('03:00 AM', 'line-time');
+                const placeLine = createLine('Palavakkam Beach', 'line-location');
+                
+                await sleep(2000);
+                timeLine.classList.add('visible');
+                await sleep(1000);
+                placeLine.classList.add('visible');
+
+                await sleep(4000);
+                timeLine.classList.add('fade-slight');
+                placeLine.classList.add('fade-slight');
+
+                const questionLine = createLine('Do you remember this night?', 'line-question');
+                await sleep(1000);
+                questionLine.classList.add('visible');
+
+                const button = document.createElement('button');
+                button.id = 'i-do-button';
+                button.textContent = 'I do.';
+                textContainer.appendChild(button);
+
+                await sleep(2000);
+                button.classList.add('visible');
+                
+                await new Promise(resolve => {
+                    button.addEventListener('click', resolve, { once: true });
+                });
+
+                // --- TRANSITION ---
+                textContainer.querySelectorAll('.line').forEach(el => el.classList.remove('visible'));
+                button.classList.remove('visible');
+                await sleep(4000);
+                textContainer.innerHTML = '';
+
+
+                // --- ACT 2: THE SETUP ---
+                sky.classList.add('brighten');
+                const act2Lines = [
+                    { text: 'The world was quiet.', pauseAfter: 3500 },
+                    { text: 'The waves were louder than us.', pauseAfter: 3500 },
+                    { text: 'The air was cold.', pauseAfter: 3500 },
+                    { text: 'But you were closer.', pauseAfter: 5000, extraClass: 'warmer' },
+                ];
+                await typeAct(act2Lines, 'line-act2');
+
+                
+                // --- TRANSITION ---
+                await clearText();
+
+
+                // --- ACT 3: THE MOMENT ---
+                sky.classList.remove('brighten');
+                sky.classList.add('darken');
+
+                const act3Lines = [
+                    { text: 'We were sitting there…', pauseAfter: 2000 },
+                    { text: 'not saying much.', pauseAfter: 4000 },
+                    { text: 'And then everything felt different.', pauseAfter: 5000 },
+                    { text: 'Time slowed down.', pauseAfter: 4000 },
+                    { text: 'That was the moment.', pauseAfter: 2000 },
+                ];
+                
+                // Custom handling for Act 3 for animations
+                const act3Elements = [];
+                for (const line of act3Lines) {
+                    const el = createLine(line.text, 'line-act3');
+                    await sleep(100);
+                    el.classList.add('visible');
+                    act3Elements.push(el);
+
+                    if (line.text === 'Time slowed down.') {
+                        ocean.classList.add('slow-motion');
+                    }
+                    if (line.text === 'That was the moment.') {
+                         await sleep(2000); // Pause after line appears
+                         ocean.classList.add('still');
+                         starsContainer.style.animationPlayState = 'paused';
+                    }
+                    await sleep(line.pauseAfter);
+                }
+
+                await sleep(2000); // The 2 seconds of stillness
+
+
+                // --- TRANSITION ---
+                await clearText();
+                
+
+                // --- ACT 4: THE REAL MEANING ---
+                sky.classList.remove('darken');
+                ocean.classList.remove('slow-motion');
+                ocean.classList.remove('still');
+                starsContainer.style.animationPlayState = 'running';
+
+                const act4Lines = [
+                    { text: 'I’ll never forget that night.', pauseAfter: 3000, extraClass: 'line-final'},
+                    { text: 'Some memories don’t need words.', pauseAfter: 3000, extraClass: 'line-sub-final'}
+                ];
+                await typeAct(act4Lines, '');
+                
+                await sleep(1000);
+                heartContainer.classList.add('visible');
+            }
+
+            main();
+        });
+    </script>
+
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
+   
